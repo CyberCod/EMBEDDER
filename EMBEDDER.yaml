@@ -1,0 +1,57 @@
+# EMBEDDER Configuration
+# Edit this file to change behavior without touching code
+
+# === MODELS ===
+# chat: LLM used for semantic splitting (layer 1)
+# embed: Model for creating vectors
+models:
+  chat: gemma3:12b
+  embed: nomic-embed-text
+
+# === CHUNKING ===
+# Three-layer strategy:
+# Layer 1 (fact): Single memory entries from LLM split
+# Layer 2 (section): 512-2048 char chunks at sentence boundaries
+# Layer 3 (document): Full source text
+chunking:
+  layer2_min: 512
+  layer2_max: 2048
+  split_tag: "<memory-split>"
+
+# === BATCH PROCESSING ===
+# How many texts to embed per API call
+# Higher = faster but more memory
+batch:
+  size: 100
+
+# === PATHS ===
+# source_dir: Where to find .txt files
+# output_file: Where to write embeddings
+# state_file: Tracks what's been processed (enables incremental updates)
+paths:
+  source_dir: source_texts
+  output_file: RESULT.jsonl
+  state_file: EMBEDDER_STATE.json
+
+# === LOGGING ===
+logging:
+  verbose: true
+
+# === FUTURE EXTENSIONS ===
+# Add more models here as they become available:
+# embed_alternatives:
+#   - mxbai-embed-large
+#   - bge-m3
+#   - qwen3-embedding:4b
+#
+# chunking_strategies:
+#   default:
+#     layer2_min: 512
+#     layer2_max: 2048
+#   dense:
+#     layer2_min: 256
+#     layer2_max: 1024
+#
+# retrieval:
+#   top_k_per_layer: [3, 5, 2]  # layer1, layer2, layer3
+#   rerank: true
